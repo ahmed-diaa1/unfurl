@@ -16,3 +16,31 @@ func TestParseURLTrimsWhitespace(t *testing.T) {
 		}
 	}
 }
+
+func TestParseURLWithoutScheme(t *testing.T) {
+	cases := []string{
+		"example.com/path",
+		"example.com:8080/path",
+		"example.com:8080",
+		"localhost:9000/api",
+	}
+	for _, raw := range cases {
+		u, err := parseURL(raw)
+		if err != nil {
+			t.Fatalf("parseURL(%q): %v", raw, err)
+		}
+		if u.Host == "" {
+			t.Errorf("parseURL(%q) gave no host: %+v", raw, u)
+		}
+	}
+}
+
+func TestParseURLKeepsRealSchemes(t *testing.T) {
+	u, err := parseURL("https://example.com:8443/x")
+	if err != nil {
+		t.Fatalf("parseURL: %v", err)
+	}
+	if u.Scheme != "https" || u.Host != "example.com:8443" {
+		t.Errorf("got %s %s", u.Scheme, u.Host)
+	}
+}

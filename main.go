@@ -114,11 +114,32 @@ func parseURL(raw string) (*url.URL, error) {
 		return nil, err
 	}
 
-	if u.Scheme == "" {
-		return url.Parse("http://" + raw)
+	// A URL with no scheme but with a port, like example.com:8080/path,
+	// parses with "example.com" as the scheme and no host, because a dot is
+	// legal in a scheme. Anything with no scheme separator and either no
+	// colon or a colon followed by a port number is a host, so put a scheme
+	// in front of it.
+	if u.Host == "" {
+		if i := strings.Index(raw, ":"); i == -1 || isPort(raw[i+1:]) {
+			return url.Parse("http://" + raw)
+		}
 	}
 
 	return u, nil
+}
+
+// isPort reports whether s starts with a port number, optionally followed by
+// a path or query.
+func isPort(s string) bool {
+	if s == "" || s[0] < '0' || s[0] > '9' {
+		return false
+	}
+	for _, r := range s {
+		if r < '0' || r > '9' {
+			return r == '/' || r == '?' || r == '#'
+		}
+	}
+	return true
 }
 
 // a urlProc is any function that accepts a URL and some
