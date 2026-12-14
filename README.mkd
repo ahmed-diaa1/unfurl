@@ -2,12 +2,24 @@
 
 Pull out bits of URLs provided on `stdin`
 
+**This is a fork of [tomnomnom/unfurl](https://github.com/tomnomnom/unfurl).** The tool is Tom Hudson's ([@tomnomnom](https://github.com/tomnomnom)). The three fixes below are the only difference from upstream.
+
+## What this fork changes
+
+**A line with a space in front of it is no longer thrown away.** Lists of URLs get built by copying them out of reports and chat windows, so a leading space happens. `url.Parse` rejected those lines, and unfurl skipped them without saying anything, so the URL was just missing from the output. Each line is trimmed now.
+
+**URLs with a port but no scheme work.** `example.com:8080/path` produced nothing at all, because Go read `example.com` as the scheme (a dot is legal in a scheme), which left the URL with no host for the host-based modes to print. A scheme is now added when the input has no `://` and the colon, if there is one, is followed by a port number.
+
+**Host names are lowercased.** Hosts are not case sensitive, so `HTTP://Example.COM/a` and `example.com/b` are the same host, but `unfurl domains` printed `Example.COM` and `example.com` as two different domains. The host is lowercased when the URL is parsed; the path and query keep their case.
+
 ## Install
 
 If you have Go installed and configured:
 
 ```
 ▶ go install github.com/tomnomnom/unfurl@latest
+
+To build this fork instead, clone https://github.com/ad7693334-maker/unfurl and run `go build` in it.
 ```
 
 Otherwise [download the latest binary for your platform](https://github.com/tomnomnom/unfurl/releases),

@@ -44,3 +44,16 @@ func TestParseURLKeepsRealSchemes(t *testing.T) {
 		t.Errorf("got %s %s", u.Scheme, u.Host)
 	}
 }
+
+func TestParseURLLowercasesHost(t *testing.T) {
+	u, err := parseURL("HTTP://Example.COM/Path")
+	if err != nil {
+		t.Fatalf("parseURL: %v", err)
+	}
+	if u.Host != "example.com" {
+		t.Errorf("host = %q, want example.com", u.Host)
+	}
+	if u.Path != "/Path" {
+		t.Errorf("path = %q, the path should keep its case", u.Path)
+	}
+}

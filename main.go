@@ -121,9 +121,16 @@ func parseURL(raw string) (*url.URL, error) {
 	// in front of it.
 	if u.Host == "" {
 		if i := strings.Index(raw, ":"); i == -1 || isPort(raw[i+1:]) {
-			return url.Parse("http://" + raw)
+			u, err = url.Parse("http://" + raw)
+			if err != nil {
+				return nil, err
+			}
 		}
 	}
+
+	// Host names are not case sensitive, so Example.COM and example.com are
+	// the same host and should not show up as two different domains.
+	u.Host = strings.ToLower(u.Host)
 
 	return u, nil
 }
