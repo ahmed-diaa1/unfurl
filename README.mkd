@@ -19,7 +19,7 @@ If you have Go installed and configured:
 ```
 ▶ go install github.com/tomnomnom/unfurl@latest
 
-To build this fork instead, clone https://github.com/ad7693334-maker/unfurl and run `go build` in it.
+To build this fork instead, clone https://github.com/ahmed-diaa-cyber/unfurl and run `go build` in it.
 ```
 
 Otherwise [download the latest binary for your platform](https://github.com/tomnomnom/unfurl/releases),
