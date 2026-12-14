@@ -104,6 +104,11 @@ func main() {
 // has no scheme, http:// is prepended and the string is
 // re-parsed
 func parseURL(raw string) (*url.URL, error) {
+	raw = strings.TrimSpace(raw)
+	if raw == "" {
+		return nil, fmt.Errorf("empty input")
+	}
+
 	u, err := url.Parse(raw)
 	if err != nil {
 		return nil, err
